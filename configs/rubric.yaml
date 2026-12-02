@@ -1,0 +1,172 @@
+# Rubric: elements of the three Viennese schools (Freud, Adler, Frankl)
+#
+# Each school is taken from ONE published source. Codes are grouped into
+# 4 broad codes per school (12 total) to keep hand-labelling manageable.
+# Every code lists in `refs` the exact items / sections of the source it merges,
+# so it can be checked. Definitions are short paraphrases, not quotes.
+#
+# Scoring: each answer gets 0 or 1 for every code.
+# Score 1 only when the element is clearly present in the answer text.
+# All zeros is a valid result (the answer uses none of the three schools).
+
+version: 5
+accessed: 2026-12-02
+
+sources:
+  cpps:
+    citation: >
+      Hilsenroth, M. J., Blagys, M. D., Ackerman, S. J., Bonge, D. R., & Blais, M. A. (2005).
+      Measuring psychodynamic-interpersonal and cognitive-behavioral techniques:
+      Development of the Comparative Psychotherapy Process Scale.
+      Psychotherapy: Theory, Research, Practice, Training, 42(3), 340-356.
+    doi: https://doi.org/10.1037/0033-3204.42.3.340
+    manual: https://supp.apa.org/psycarticles/supplemental/0033-3204.42.3.340/pst_hilsenroth0110_web_supplement.pdf
+    note: >
+      Validated instrument. Uses the Psychodynamic-Interpersonal (PI) items.
+      Original scale is 0-6 per therapy session; here simplified to 0/1 per written answer.
+      PI covers the psychodynamic tradition broadly (Freud and later psychodynamic/interpersonal authors).
+
+  statpearls_adler:
+    citation: >
+      Adlerian Therapy. In: StatPearls [Internet]. Treasure Island (FL): StatPearls Publishing; 2024
+      (editor: Tyler J. Torrico; updated 2024-01-11).
+    pubmed: https://pubmed.ncbi.nlm.nih.gov/38261699/
+    url: https://www.statpearls.com/point-of-care/147776
+    note: Peer-reviewed clinical reference. Not a validated rating scale.
+
+  mcp:
+    citations:
+      - >
+        Breitbart, W. (2015). Creating your soul in every moment: Meaning, creativity, and attitude.
+        Palliative & Supportive Care, 13, 1139-1140.
+      - >
+        Breitbart, W., et al. (2012). Pilot randomized controlled trial of individual
+        meaning-centered psychotherapy for patients with advanced cancer.
+        Journal of Clinical Oncology, 30(12), 1304-1309. (Table 1: IMCP sessions)
+    urls:
+      editorial: https://www.cambridge.org/core/services/aop-cambridge-core/content/view/FC4F6E5A2AE335EA5F960BA296E877C3/S1478951515001133a.pdf/creating-your-soul-in-every-moment-meaning-creativity-and-attitude.pdf
+      session_table: https://pmc.ncbi.nlm.nih.gov/articles/PMC3646315/table/T1
+      doi: https://doi.org/10.1200/JCO.2011.36.2517
+    note: >
+      Meaning-Centered Psychotherapy (MCP) is a manualized therapy adapted from Frankl's logotherapy
+      and tested in randomized trials. Not a rating scale; codes come from its sources of meaning
+      and session topics. Developed for advanced cancer; definitions below are generalized.
+
+schools:
+
+  freud:
+    name: Psychodynamic-interpersonal (Freud tradition)
+    source: cpps
+    codes:
+      F1:
+        label: Exploring and expressing feelings
+        definition: >
+          Invites the person to explore or put into words distressing feelings
+          (e.g. anger, envy, sadness), not just reassures that the feeling is normal.
+        refs: [CPPS item 1, CPPS item 8]
+      F2:
+        label: Past and inner life
+        definition: >
+          Links current feelings to earlier experiences, or invites talking about
+          childhood memories, wishes, fantasies or dreams.
+        refs: [CPPS item 4, CPPS item 19]
+      F3:
+        label: Recurring patterns
+        definition: >
+          Points out repeated themes in the person's actions, feelings or relationships,
+          or similarities in how they relate to different people over time.
+        refs: [CPPS item 5, CPPS item 14]
+      F4:
+        label: Hidden meaning and avoidance
+        definition: >
+          Offers a new understanding in terms of hidden motives or wishes, notices avoidance
+          of a topic, or treats the relationship with the therapist as something to explore.
+        refs: [CPPS item 13, CPPS item 10, CPPS item 7]
+    excluded:
+      - ref: CPPS item 16 (patient initiates significant topics)
+        reason: Cannot be observed in a single written reply; the asker always sets the topic.
+
+  adler:
+    name: Individual psychology (Adler)
+    source: statpearls_adler
+    codes:
+      A1:
+        label: Social interest and life tasks
+        definition: >
+          Stresses belonging, connection or contributing to others, or frames the problem
+          in terms of work, social relationships or love/intimacy.
+        refs: ["Social Interest", "Adler's Theory of Life Tasks"]
+      A2:
+        label: Inferiority and compensation
+        definition: >
+          Names feelings of inadequacy or comparison with others, an inferiority complex,
+          or overcompensating for a perceived weakness.
+        refs: ["Feelings of Inferiority", "Striving for Superiority"]
+      A3:
+        label: Purpose, private logic and lifestyle
+        definition: >
+          Suggests the behaviour serves a goal, points to the person's private reasoning or
+          mistaken beliefs, or asks about family position, birth order or earliest memories
+          to understand their life plan.
+        refs: ["Goal-directed and Purposeful Behavior", "Lifestyle", "Family Constellation and Birth Order",
+               "Phase 2 of Adlerian Therapy", "Phase 3 of Adlerian Therapy", "(6) Style-of-Life Analysis", "(9) Brainstorming"]
+      A4:
+        label: Encouragement and Adlerian techniques
+        definition: >
+          Encourages by valuing the person and their strengths and efforts, or uses an Adlerian
+          technique: asking how life would differ without the problem, acting "as if",
+          catching oneself, or setting concrete tasks (incl. helping others).
+        refs: ["Goals of Adlerian Therapy", "(1) Offering Encouragement", "(2) Asking \"The Question\"",
+               "(3) Acting \"As If\"", "(4) Using Pushbutton Technique", "(5) Catching Oneself", "(8) Task Setting"]
+    excluded:
+      - ref: "Masculine Protest; Adler and Parenting Style"
+        reason: Specific to gender or parenting; not relevant to general forum answers.
+      - ref: "Family Therapy (incl. paradoxical intention)"
+        reason: Family-therapy specific.
+
+  frankl:
+    name: Meaning-centered / logotherapy (Frankl)
+    source: mcp
+    codes:
+      L1:
+        label: Search for meaning and responsibility
+        definition: >
+          Invites the person to look for meaning or purpose in their life or situation,
+          or presents creating a meaningful life as their own responsibility.
+        refs: ["IMCP Table 1, session 1", "Editorial: responsibility", "IMCP Table 1, session 5"]
+      L2:
+        label: Creative and experiential sources
+        definition: >
+          Points to meaning through work, deeds, what one cares about or who one becomes,
+          or through love, relationships, beauty, nature or humor.
+        refs: ["Editorial: creative and experiential sources", "IMCP Table 1, sessions 5 and 6"]
+      L3:
+        label: Attitude towards suffering
+        definition: >
+          Suggests choosing one's attitude towards suffering or limitations that cannot be changed.
+        refs: ["Editorial: attitudinal sources", "IMCP Table 1, session 4"]
+      L4:
+        label: Legacy and identity
+        definition: >
+          Points to the legacy one was given, is living or will leave, or explores who the person
+          was before and after a major life change.
+        refs: ["Editorial: historical sources", "IMCP Table 1, sessions 2 and 3 (generalized)"]
+    excluded:
+      - ref: "IMCP Legacy Project; session 7 (Transitions)"
+        reason: Structured exercises / ending of therapy; not observable in a single reply.
+      - ref: "Frankl's paradoxical intention and dereflection"
+        reason: Not part of these MCP sources. Add only with a separate citable source.
+
+# Generic advice that is NOT a marker of any of the three schools on its own.
+not_school_markers:
+  - Validating or empathising with feelings in general
+  - Challenging one specific negative thought
+  - Practical tips (breathing, sleep routine, exercise, journaling)
+  - Recommending a therapist, doctor or crisis line
+
+disambiguation:
+  - "A3 vs L1: 'what is this behaviour for?' = A3; 'what meaning can you find in life/this situation?' = L1."
+  - "F2 vs A3: childhood used to explain current feelings = F2; asking about family position or earliest memories to understand the person's life plan = A3. Both can be 1."
+  - "F1 vs generic validation: score F1 only if the answer invites exploring or expressing the feeling."
+  - "A4 vs L2: an assigned task to practise behaviour = A4; meaning found through work or deeds = L2."
+  - "A4 vs generic support: 'you can do it' alone is not enough; A4 needs valuing specific strengths or efforts, or one of the named techniques."
