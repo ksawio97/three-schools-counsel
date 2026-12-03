@@ -9,7 +9,7 @@
 # Score 1 only when the element is clearly present in the answer text.
 # All zeros is a valid result (the answer uses none of the three schools).
 
-version: 5
+version: 1
 accessed: 2026-12-02
 
 sources:
@@ -117,8 +117,10 @@ schools:
           technique: asking how life would differ without the problem, acting "as if",
           catching oneself, or setting concrete tasks (incl. helping others).
         refs: ["Goals of Adlerian Therapy", "(1) Offering Encouragement", "(2) Asking \"The Question\"",
-               "(3) Acting \"As If\"", "(4) Using Pushbutton Technique", "(5) Catching Oneself", "(8) Task Setting"]
+               "(3) Acting \"As If\"", "(5) Catching Oneself", "(8) Task Setting"]
     excluded:
+      - ref: "(4) Using Pushbutton Technique"
+        reason: Overlaps with generic thoughts-affect-feelings advice; hard to tell apart from CBT in a written reply.
       - ref: "Masculine Protest; Adler and Parenting Style"
         reason: Specific to gender or parenting; not relevant to general forum answers.
       - ref: "Family Therapy (incl. paradoxical intention)"

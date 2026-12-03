@@ -1,21 +1,31 @@
 # Schools vs. Models
 
-**Which psychotherapy school do LLMs speak?** This project compares how often therapists and large language models use elements of the three Viennese schools of psychotherapy (Freud, Adler, Frankl) when answering the same help-seeking questions.
+**Which psychotherapy school do LLMs speak when answering people with depression?** This project compares how often therapists and large language models use elements of the three Viennese schools of psychotherapy (Freud, Adler, Frankl) when answering depression-related questions.
+
+> Status: work in progress (pilot study)
 
 ## Research question
 
-Do therapists or LLMs use more elements of psychoanalysis (Freud), individual psychology (Adler) and logotherapy (Frankl)?
+When answering the same depression-related questions, do therapists or LLMs use more elements of psychodynamic therapy (Freud), individual psychology (Adler) and logotherapy (Frankl)?
 
 The project describes the *language* of the answers. It does not judge which answer is better or more effective.
 
+**Why depression only?** Limiting the study to one topic keeps topic from confounding the comparison (different problems may naturally invite different schools), and all three schools have something to say about depression.
+
 ## Data
 
-- [CounselChat](https://huggingface.co/datasets/nbertagnolli/counsel-chat): questions from users and answers written by therapists.
+- [CounselChat](https://huggingface.co/datasets/nbertagnolli/counsel-chat): questions from users and answers written by therapists, filtered to questions with the topic `depression`. The dataset revision is pinned in `src/download.py`.
 - LLM answers generated for the same questions (see `prompts/`).
 
 ## Method
 
-...
+1. Select questions with the topic `depression` and take the top-voted therapist answer for each.
+2. Generate an LLM answer for each question with a neutral prompt, asking for about the same length as a typical therapist answer.
+3. Hand-label ~50 answers (25 therapist, 25 LLM; blind to source) using the rubric in `configs/rubric.yaml`.
+4. Validate an LLM judge against the hand labels (Cohen's kappa).
+5. Label all answers with the LLM judge.
+6. Compare the presence of each school between therapists and the LLM.
+7. Positive control: check that the rubric detects answers deliberately written "as an Adlerian / logotherapist / psychoanalyst".
 
 ## Rubric (short version)
 
@@ -34,9 +44,9 @@ Each answer gets 0/1 for every code; an answer with no school elements is a vali
 ## Project structure
 
 ```
-configs/    rubric and experiment settings
+configs/    rubric and experiment settings (incl. topic filter)
 prompts/    prompts for generation and judging
-src/        pipeline: sample → generate → judge → agreement → analyze
+src/        pipeline: download → sample → generate → judge → agreement → analyze
 notebooks/  exploration and final plots
 results/    figures and tables
 ```
@@ -49,7 +59,8 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env             # add your API key
 
-python src/sample.py
+python src/download.py   # saves raw data to data/raw/ (never edited)
+python src/sample.py     # filters to depression questions
 python src/generate.py
 python src/judge.py
 python src/agreement.py
@@ -62,6 +73,7 @@ _Coming soon._
 
 ## Limitations
 
+- Conclusions hold only for depression-related questions, not for other topics.
 - One human annotator, without clinical training.
 - Short forum answers are not full therapy.
 - Results depend on the specific model, prompt and date.
