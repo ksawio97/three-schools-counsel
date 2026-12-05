@@ -109,3 +109,16 @@ def get_worked_on_question_ids(topic: str | None = None) -> list[int]:
     if topic is not None and any(a["topic"] != topic for a in answers):
         raise ValueError(f"Therapist answers do not match topic '{topic}'. Re-run sample.py.")
     return [a["questionID"] for a in answers]
+
+
+def choose_questions(df: pd.DataFrame, topic: str) -> pd.DataFrame:
+    """Questions to generate LLM answers for: the same ones that have a therapist answer (paired design)."""
+    ids = get_worked_on_question_ids(topic)
+    questions_df = get_questions_df(df, topic).set_index("questionID")
+    # same order as the therapist answers file
+    return questions_df.loc[ids].reset_index()
+
+
+def therapist_word_counts() -> dict[int, int]:
+    answers = json.loads(BEST_THERAPIST_ANSWERS_FILE.read_text())
+    return {a["questionID"]: len(a["answerText"].split()) for a in answers}
