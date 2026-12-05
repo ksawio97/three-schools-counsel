@@ -18,6 +18,8 @@ DATA_FILE = RAW_DIR / "counsel-chat.parquet"
 META_FILE = RAW_DIR / "counsel-chat.metadata.json"
 RESERVED_IDS_FILE = ROOT / "data" / "processed" / "therapist_reserved_question_ids.json"
 BEST_THERAPIST_ANSWERS_FILE = ROOT / "data" / "processed" / "best_therapist_answers.json"
+LLM_ANSWERS_FILE = ROOT / "data" / "processed" / "llm_answers.json"
+LLM_ANSWERS_TEST_FILE = ROOT / "data" / "processed" / "llm_answers_test.json"
 EXPERIMENT_CONFIG = ROOT / "configs" / "experiment.yaml"
 
 

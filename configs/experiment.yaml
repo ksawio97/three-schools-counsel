@@ -3,3 +3,12 @@ data:
   topic: depression
   reserved_questions: 50     # most upvoted questions reserved for therapist answers
   worked_on_questions: 25    # questions used now (therapist + LLM answers are paired on these)
+generation:                  # python src/generate.py
+  model: gemini-3.5-flash-lite
+  temperature: 1.0
+  prompt_file: prompts/generate_answer_v1.txt
+generation_test:             # python src/generate.py --test  (cheap smoke test, separate output file)
+  model: gemini-3.5-flash-lite
+  temperature: 1.0
+  prompt_file: prompts/test_prompt.txt
+  n_questions: 3
