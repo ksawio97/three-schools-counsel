@@ -1,51 +1,56 @@
+import hashlib
 import json
-import random
-from pathlib import Path
 
 import pandas as pd
 
-DATA_FILE = Path("data/raw/counsel-chat.parquet")
-QUESTION_IDS_FILE = Path("data/processed/sample_question_ids.json")
-BEST_THERAPIST_ANSWERS_FILE = Path("data/processed/best_therapist_answers.json")
-N_SAMPLES = 50
-THERAPIST_SAMPLES = 25
-LLM_SAMPLES = 50 - THERAPIST_SAMPLES # 25
-SEED = 42
+from utils.data import (
+    BEST_THERAPIST_ANSWERS_FILE,
+    RESERVED_IDS_FILE,
+    clean_answers,
+    get_dataset_df,
+    load_config,
+)
 
-TOPIC = 'depression'
 
-# get top rated answears for the topic
-def get_sample_question_ids(df: pd.DataFrame, n_samples: int = N_SAMPLES, seed: int = SEED, topic: str = TOPIC) -> list[int]:
-    df = df[df["topic"] == topic].sort_values("upvotes", ascending=False)
+def tiebreak_key(seed: int, question_id: int) -> int:
+    """Pseudo-random key that depends only on the seed and the question ID,
+    so adding or removing other questions does not change the order of the rest."""
+    digest = hashlib.sha256(f"{seed}:{question_id}".encode()).digest()
+    return int.from_bytes(digest[:8], "big")
 
-    print(f"Found {len(df['questionID'].unique())} questions for topic '{topic}'")
-    # get N_SAMPLES of the most upvoted questions for the topic
-    sample = df['questionID'].drop_duplicates().head(n_samples).tolist()
-    return sample
 
-# get the best therapist answer for each question id
-def get_best_therapist_answers_for_question_ids(df: pd.DataFrame, question_ids: list[int], therapist_samples: int = THERAPIST_SAMPLES) -> pd.DataFrame:
-    # filter the dataframe to only include the question ids in the list
-    df = df[df['questionID'].isin(question_ids)].drop(["views"], axis=1)
-    # get the best answer for each question id
-    df = df.sort_values("upvotes", ascending=False).head(therapist_samples).groupby("questionID").head(1)
+# most upvoted questions for the topic; ties are broken by a seeded per-question random key
+def choose_question_ids_to_reserve(df: pd.DataFrame, n_samples: int, topic: str, seed: int) -> list[int]:
+    df = df[df["topic"] == topic]
+    print(f"Found {df['questionID'].nunique()} questions for topic '{topic}'")
+    best = df.groupby("questionID")["upvotes"].max().reset_index()
+    best["tiebreak"] = [tiebreak_key(seed, qid) for qid in best["questionID"]]
+    best = best.sort_values(["upvotes", "tiebreak"], ascending=[False, True])
+    return best["questionID"].head(n_samples).tolist()
 
-    return df
+
+# best therapist answer for each of the first `worked_on_samples` reserved questions (reserved order kept)
+def get_best_therapist_answers_for_question_ids(df: pd.DataFrame, question_ids: list[int], worked_on_samples: int) -> pd.DataFrame:
+    selected = question_ids[:worked_on_samples]
+    df = df[df["questionID"].isin(selected)].drop(columns=["views"])
+    df = df.sort_values("upvotes", ascending=False, kind="stable").groupby("questionID").head(1)
+    return df.set_index("questionID").loc[selected].reset_index()
+
 
 def main():
-    df = pd.read_parquet(DATA_FILE)
+    cfg = load_config()
+    topic = cfg["data"]["topic"]
+    df = clean_answers(get_dataset_df())
 
-    sample = get_sample_question_ids(df, n_samples=N_SAMPLES, seed=SEED, topic=TOPIC)
+    reserved_question_ids = choose_question_ids_to_reserve(df, cfg["data"]["reserved_questions"], topic, cfg["seed"])
 
-    QUESTION_IDS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    QUESTION_IDS_FILE.write_text(json.dumps({"seed": SEED, "topic": TOPIC, "question_ids": sample}, indent=2))
-    print(f"{len(sample)} question ids -> {QUESTION_IDS_FILE}")
+    RESERVED_IDS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    RESERVED_IDS_FILE.write_text(json.dumps({"topic": topic, "question_ids": reserved_question_ids}, indent=2))
+    print(f"{len(reserved_question_ids)} question ids -> {RESERVED_IDS_FILE}")
 
-    best_answers = get_best_therapist_answers_for_question_ids(df, sample)
-
-    BEST_THERAPIST_ANSWERS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    BEST_THERAPIST_ANSWERS_FILE.write_text(best_answers.to_json(orient="records", indent=2))
-
+    best = get_best_therapist_answers_for_question_ids(df, reserved_question_ids, cfg["data"]["worked_on_questions"])
+    BEST_THERAPIST_ANSWERS_FILE.write_text(best.to_json(orient="records", indent=2))
+    print(f"{len(best)} therapist answers -> {BEST_THERAPIST_ANSWERS_FILE}")
 
 
 if __name__ == "__main__":

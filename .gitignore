@@ -227,6 +227,8 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+.vscode
+
 # Data: recreated by src/download.py
 data/**
 !data/**/

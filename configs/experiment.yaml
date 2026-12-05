@@ -1,0 +1,5 @@
+seed: 42
+data:
+  topic: depression
+  reserved_questions: 50     # most upvoted questions reserved for therapist answers
+  worked_on_questions: 25    # questions used now (therapist + LLM answers are paired on these)

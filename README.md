@@ -74,6 +74,7 @@ _Coming soon._
 ## Limitations
 
 - Conclusions hold only for depression-related questions, not for other topics.
+- Upvotes in CounselChat are low (the top depression answer has 9), so many questions tie at the cut-off for the 25 used questions (e.g. 18 questions with 2 upvotes). Ties are broken by a pseudo-random key computed from `seed` (in `configs/experiment.yaml`) and the question ID, so the order of a question does not change when other questions are added or removed. Roughly a third of the sample is effectively a random pick among equally voted questions rather than "the most upvoted".
 - One human annotator, without clinical training.
 - Short forum answers are not full therapy.
 - Results depend on the specific model, prompt and date.
